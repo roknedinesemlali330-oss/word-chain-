@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>تحدي الكلمات — Word Chain (نسخة مبهرة)</title>
+<style>
+:root{
+  --bg1:#0f1724; --bg2:#071022;
+  --card:#071127AA; --glass: rgba(255,255,255,0.04);
+  --accent1:#7c3aed; --accent2:#06b6d4; --accent3:#ffb020;
+  --muted:#9fb0c8; --success:#10b981; --danger:#ef4444;
+  --radius:18px;
+  font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, Arial, sans-serif;
+}
+/* Reset */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(800px 500px at 10% 10%, rgba(124,58,237,0.12), transparent),
+    linear-gradient(180deg,var(--bg1), var(--bg2));
+  color:#e6eef8;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  padding:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+/* Container */
+.app{
+  width:100%;
+  max-width:980px;
+  background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:22px;
+  padding:18px;
+  box-shadow: 0 20px 40px rgba(2,6,23,0.7);
+  display:grid;
+  grid-template-columns: 1fr 340px;
+  gap:16px;
+  align-items:start;
+  position:relative;
+  overflow:hidden;
+}
+
+/* header */
+.header{
+  grid-column:1/3;
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:space-between;
+}
+.brand{
+  display:flex;gap:12px;align-items:center;
+}
+.logo{
+  width:64px;height:64px;border-radius:14px;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;
+  color:white; box-shadow:0 8px 30px rgba(59,130,246,0.12);
+}
+.title h1{font-size:18px;margin-bottom:4px}
+.title p{font-size:13px;color:var(--muted)}
+
+/* main board */
+.board{
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:16px;
+  padding:14px;
+  min-height:520px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  border:1px solid rgba(255,255,255,0.02);
+  backdrop-filter: blur(6px) saturate(110%);
+}
+
+/* history (chat-like) */
+.history{
+  flex:1;
+  overflow:auto;
+  padding:10px;
+  border-radius:12px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.006));
+  display:flex;
+  flex-direction:column-reverse;
+  gap:8px;
+}
+.msg{
+  display:flex; gap:10px; align-items:center; max-width:85%;
+  padding:8px 10px; border-radius:12px;
+  box-shadow: 0 6px 18px rgba(2,6,23,0.4);
+}
+.msg .who{font-weight:800;padding:6px 8px;border-radius:10px}
+.msg.player{margin-left:auto;background:linear-gradient(90deg,#02203a33,#042a3f66);}
+.msg.bot{margin-right:auto;background:linear-gradient(90deg, rgba(124,58,237,0.12), rgba(6,182,212,0.06));}
+.player .who{background:linear-gradient(90deg,#06b6d4,#7c3aed); color:#02203a; }
+.bot .who{background:linear-gradient(90deg,#f97316,#ffb020); color:#1b0630; }
+
+/* controls */
+.controls{display:flex; gap:10px; align-items:center; margin-top:6px}
+.input{
+  flex:1; display:flex; gap:8px; align-items:center;
+  background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:12px;padding:8px;border:1px solid rgba(255,255,255,0.03);
+}
+.input input{
+  background:transparent;border:0;outline:none;color:inherit;font-size:16px;padding:10px;
+  width:100%;
+}
+.btn{
+  border:0;padding:10px 14px;border-radius:12px;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;justify-content:center;
+}
+.btn.primary{background:linear-gradient(90deg,var(--accent1),var(--accent2)); color:#001827}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+.btn.warn{background:linear-gradient(90deg,var(--accent3),#ff7b3d); color:#1b0630}
+.btn.danger{background:linear-gradient(90deg,#ff7b3d,#ef4444); color:#1b0630}
+
+/* side panel */
+.side{
+  display:flex;flex-direction:column;gap:12px;
+}
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.006)); border-radius:14px;padding:12px;border:1px solid rgba(255,255,255,0.02)}
+.stats{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.score{font-size:34px;font-weight:900;color:var(--accent2)}
+.small{font-size:13px;color:var(--muted)}
+.used-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:140px;overflow:auto}
+.chip{padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.02);font-size:13px;color:var(--muted)}
+
+/* required letter & timer */
+.meta{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
+.required{
+  display:flex;gap:8px;align-items:center;background:linear-gradient(90deg,#02203a55,#042a3f55);padding:10px;border-radius:12px;
+}
+.letter{
+  width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;
+  background:linear-gradient(90deg,var(--accent2),var(--accent1)); color:#021124;
+  box-shadow:0 10px 30px rgba(6,182,212,0.12);
+}
+.timer{
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+}
+.progress{
+  width:160px;height:12px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden;
+}
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent1),var(--accent2));width:100%;transform-origin:left;}
+
+/* overlay end screen */
+.overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg, rgba(2,6,23,0.6), rgba(2,6,23,0.75));backdrop-filter: blur(6px);
+  transition:all .35s ease; opacity:0; pointer-events:none;
+}
+.overlay.show{opacity:1; pointer-events:auto}
+.panel{
+  width:92%;max-width:560px;background:linear-gradient(180deg,rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:16px;padding:18px;text-align:center;border:1px solid rgba(255,255,255,0.03);
+}
+.result-title{font-size:20px;font-weight:900;margin-bottom:6px}
+.result-sub{color:var(--muted);margin-bottom:12px}
+.stars{display:flex;gap:10px;justify-content:center;margin-bottom:12px}
+.star{width:60px;height:60px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;background:linear-gradient(90deg,#ffffff22,#ffffff11); color:var(--muted); transform:scale(.8); opacity:.6}
+.star.on{animation:pop .6s cubic-bezier(.2,.9,.3,1) forwards; opacity:1; transform:scale(1)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* confetti simple */
+.confetti {position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.piece{
+  position:absolute; width:10px;height:18px;opacity:0; transform:translateY(-10px) rotate(0deg);
+  animation:fall 1200ms linear forwards;
+}
+@keyframes fall{
+  0%{opacity:1; transform:translateY(-10px) rotate(0deg)}
+  100%{opacity:1; transform:translateY(600px) rotate(720deg)}
+}
+
+/* responsive / mobile */
+@media(max-width:880px){
+  .app{grid-template-columns:1fr; padding:12px; border-radius:14px;}
+  .header{flex-direction:column;align-items:flex-start;gap:8px}
+  .side{order:2}
+  .board{min-height:520px}
+  .progress{width:120px}
+  .logo{width:56px;height:56px}
+  .title h1{font-size:16px}
+  .star{width:48px;height:48px;font-size:20px}
+}
+
+/* small niceties */
+.small-note{font-size:12px;color:var(--muted); margin-top:8px}
+.footer-note{grid-column:1/3;text-align:center;color:var(--muted);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="لعبة تحدي الكلمات">
+  <div class="header">
+    <div class="brand">
+      <div class="logo">WC</div>
+      <div class="title">
+        <h1>تحدي الكلمات — Word Chain</h1>
+        <p>قل كلمة إنجليزية، والـBot يرد بكلمة تبدأ بالحرف الأخير.</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button id="restart" class="btn ghost" title="إعادة لعبة جديدة">إعادة</button>
+      <button id="surrender" class="btn danger" title="أستسلم">استسلام</button>
+    </div>
+  </div>
+
+  <!-- main board -->
+  <main class="board" aria-live="polite">
+    <div id="loading" class="small-note">جارٍ تحميل قاموس الكلمات... انتظر لحظة.</div>
+
+    <div id="game" style="display:none;">
+      <div class="history" id="history" aria-label="سجل اللعب"></div>
+
+      <div class="controls" style="margin-top:6px">
+        <div class="input" role="search">
+          <input id="word-input" type="text" inputmode="text" placeholder="اكتب كلمة إنجليزية..." aria-label="ادخل كلمة" autocomplete="off" />
+        </div>
+        <button id="send" class="btn primary">إرسال</button>
+      </div>
+
+      <div class="meta">
+        <div class="required">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="small">الحرف المطلوب</div>
+            <div class="letter" id="required-letter">—</div>
+          </div>
+          <div style="margin-right:8px;text-align:right">
+            <div class="small">كلمة البداية</div>
+            <div class="chip" id="start-word" style="font-weight:800;font-size:14px">—</div>
+          </div>
+        </div>
+
+        <div class="timer">
+          <div class="small">المتبقي للإدخال</div>
+          <div class="progress" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+            <i id="progressBar" style="width:100%"></i>
+          </div>
+          <div class="small" id="timer-text">30s</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:10px;align-items:center;justify-content:space-between">
+        <div class="small-note">القاموس: قائمة 100,000 كلمة إنجليزية.</div>
+        <div style="display:flex;gap:8px">
+          <button id="pass" class="btn ghost">تجاوز</button>
+          <button id="hint" class="btn ghost" title="اعطائي تلميح">تلميح</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- side -->
+  <aside class="side">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="small">نقاطك</div>
+          <div class="score" id="score-player">0</div>
+        </div>
+        <div>
+          <div class="small">نقاط البوت</div>
+          <div class="score" id="score-bot">0</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="small">كلمات مستخدمة</div>
+        <div class="used-list" id="used-list"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="small">قواعد سريعة</div>
+      <ul style="color:var(--muted);margin-top:8px;font-size:13px">
+        <li>الكلمة يجب أن تكون إنجليزية وموجودة في القاموس.</li>
+        <li>يجب أن تبدأ بالحرف المطلوب (آخر حرف من الكلمة السابقة).</li>
+        <li>إذا مر 30 ثانية دون إدخال كلمة — يفوز البوت تلقائياً.</li>
+        <li>اضغط "استسلام" للخسارة فوراً.</li>
+      </ul>
+    </div>
+
+    <div class="card small-note">
+      ملاحظة: لتحميل القاموس بسرعة دون إنترنت، نزّل الملف وعدّل المتغير WORDLIST_URL في السكريبت.
+    </div>
+  </aside>
+
+  <div class="footer-note">القاموس مصدره: raw.githubusercontent.com — قائمة كلمات 100k</div>
+
+  <!-- overlay النهاية -->
+  <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="panel" id="result-panel" role="document">
+      <div class="result-title" id="result-title">—</div>
+      <div class="result-sub" id="result-sub">النتيجة</div>
+      <div class="stars" id="stars">
+        <div class="star" id="star1">★</div>
+        <div class="star" id="star2">★</div>
+        <div class="star" id="star3">★</div>
+      </div>
+      <div style="margin-top:8px">
+        <button id="play-again" class="btn primary">العب مجدداً</button>
+        <button id="close-overlay" class="btn ghost" style="margin-left:8px">إغلاق</button>
+      </div>
+    </div>
+    <div class="confetti" id="confetti"></div>
+  </div>
+</div>
+
+<script>
+/* -------------------------
+   Word Chain — Enhanced UI
+   - يحمل قاموس كلمات من ملف خارجي (100k).
+   - واجهة متجاوبة، عدّاد 30s للفوز عند خمول.
+   - زر استسلام، شاشة نتائج مع نجوم واحتفال.
+   - مؤثرات صوتية بسيطة باستخدام WebAudio.
+   --------------------------*/
+
+const WORDLIST_URL = 'https://raw.githubusercontent.com/david47k/top-english-wordlists/master/top_english_words_mixed_100000.txt';
+const MIN_WORD_LEN = 2;
+let wordsSet = new Set();
+let wordsByLetter = {};
+let usedWords = new Set();
+let lastLetter = null;
+let scorePlayer = 0, scoreBot = 0;
+let inactivitySeconds = 30;
+let timer = null;
+let timeLeft = inactivitySeconds;
+let gameActive = false;
+
+// DOM
+const loadingEl = document.getElementById('loading');
+const gameEl = document.getElementById('game');
+const historyEl = document.getElementById('history');
+const inputEl = document.getElementById('word-input');
+const sendBtn = document.getElementById('send');
+const passBtn = document.getElementById('pass');
+const hintBtn = document.getElementById('hint');
+const restartBtn = document.getElementById('restart');
+const surrenderBtn = document.getElementById('surrender');
+const startWordEl = document.getElementById('start-word');
+const requiredLetterEl = document.getElementById('required-letter');
+const progressBar = document.getElementById('progressBar');
+const timerText = document.getElementById('timer-text');
+const usedListEl = document.getElementById('used-list');
+const scorePlayerEl = document.getElementById('score-player');
+const scoreBotEl = document.getElementById('score-bot');
+const overlay = document.getElementById('overlay');
+const resultTitle = document.getElementById('result-title');
+const resultSub = document.getElementById('result-sub');
+const playAgainBtn = document.getElementById('play-again');
+const closeOverlayBtn = document.getElementById('close-overlay');
+const stars = [document.getElementById('star1'), document.getElementById('star2'), document.getElementById('star3')];
+const confettiContainer = document.getElementById('confetti');
+
+// Audio: simple tones using WebAudio
+let audioCtx = null;
+function ensureAudio(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+function beep(freq=440, duration=120, type='sine', gain=0.08){
+  ensureAudio();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.value = gain;
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start();
+  setTimeout(()=>{ o.stop(); }, duration);
+}
+function multiBeepSequence(){
+  beep(880,90,'sine',0.08);
+  setTimeout(()=>beep(660,120,'sine',0.08),110);
+  setTimeout(()=>beep(1000,150,'sine',0.09),240);
+}
+function loseSound(){ beep(180,250,'square',0.12); setTimeout(()=>beep(140,200,'square',0.1),220); }
+
+/* load wordlist */
+async function loadWordlist(){
+  try{
+    const res = await fetch(WORDLIST_URL);
+    if(!res.ok) throw new Error('فشل التحميل: ' + res.status);
+    const text = await res.text();
+    const lines = text.split(/[\r\n]+/).map(s=>s.trim().toLowerCase()).filter(Boolean);
+    for(const w of lines){
+      if(w.length < MIN_WORD_LEN) continue;
+      wordsSet.add(w);
+      const c = w[0];
+      if(!wordsByLetter[c]) wordsByLetter[c] = [];
+      wordsByLetter[c].push(w);
+    }
+    loadingEl.style.display='none';
+    gameEl.style.display='block';
+    startNewGame();
+  }catch(err){
+    loadingEl.textContent = 'تعذّر تحميل القاموس: ' + err.message + '. ضع ملف محليًا وعدّل WORDLIST_URL.';
+    console.error(err);
+  }
+}
+
+/* helpers */
+function normalizeWord(s){
+  return s.trim().toLowerCase().replace(/[^a-z']/g,'');
+}
+function isValidWord(w){
+  return w.length >= MIN_WORD_LEN && wordsSet.has(w) && !usedWords.has(w);
+}
+function randFrom(arr){
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+function addHistory(who, text){
+  const el = document.createElement('div');
+  el.className = 'msg ' + (who==='player'?'player':'bot');
+  const badge = document.createElement('div'); badge.className='who'; badge.textContent = (who==='player'?'أنت':'Bot');
+  const txt = document.createElement('div'); txt.textContent = text;
+  el.appendChild(badge); el.appendChild(txt);
+  historyEl.prepend(el);
+}
+function updateUsedList(){
+  usedListEl.innerHTML='';
+  const arr = Array.from(usedWords).slice(-100).reverse();
+  for(const w of arr){
+    const d = document.createElement('div'); d.className='chip'; d.textContent = w;
+    usedListEl.appendChild(d);
+  }
+}
+function updateScores(){ scorePlayerEl.textContent = scorePlayer; scoreBotEl.textContent = scoreBot; }
+
+/* Timer handling */
+function startTimer(){
+  stopTimer();
+  timeLeft = inactivitySeconds;
+  updateProgress();
+  timer = setInterval(()=>{
+    timeLeft--;
+    updateProgress();
+    if(timeLeft <= 0){
+      stopTimer();
+      // Bot wins by inactivity
+      endGame('bot', 'انتهى الوقت — البوت يفوز');
+    }
+  }, 1000);
+}
+function stopTimer(){ if(timer) { clearInterval(timer); timer=null; } }
+function resetTimer(){ timeLeft = inactivitySeconds; updateProgress(); }
+function updateProgress(){
+  const pct = Math.max(0, (timeLeft/inactivitySeconds)*100);
+  progressBar.style.width = pct + '%';
+  timerText.textContent = timeLeft + 's';
+}
+
+/* Game logic */
+function startNewGame(){
+  usedWords.clear();
+  historyEl.innerHTML='';
+  scorePlayer = 0; scoreBot = 0; updateScores();
+  // pick start word
+  const letters = Object.keys(wordsByLetter);
+  const firstLetter = randFrom(letters);
+  const w = randFrom(wordsByLetter[firstLetter]);
+  usedWords.add(w);
+  addHistory('bot', w);
+  startWordEl.textContent = w;
+  lastLetter = w[w.length-1];
+  requiredLetterEl.textContent = lastLetter.toUpperCase();
+  updateUsedList();
+  gameActive = true;
+  startTimer();
+  inputEl.value=''; inputEl.focus();
+  beep(720,80,'sine',0.06);
+}
+
+/* Player plays */
+function playerPlay(raw){
+  if(!gameActive) return;
+  const w = normalizeWord(raw);
+  if(!w){ alert('اكتب كلمة'); return; }
+  if(usedWords.has(w)){ alert('الكلمة مستخدمة سابقاً'); return; }
+  if(!wordsSet.has(w)){ alert('الكلمة غير موجودة في القاموس'); return; }
+  if(lastLetter && w[0] !== lastLetter){
+    alert('الكلمة يجب أن تبدأ بالحرف: ' + lastLetter.toUpperCase());
+    return;
+  }
+  // accept
+  usedWords.add(w);
+  addHistory('player', w);
+  scorePlayer += Math.max(1, Math.floor(w.length/2));
+  updateScores();
+  lastLetter = w[w.length-1];
+  requiredLetterEl.textContent = lastLetter.toUpperCase();
+  updateUsedList();
+  inputEl.value='';
+  // small success sound
+  beep(880,70,'sine',0.06);
+  // reset timer for next turn
+  resetTimer();
+  // Bot replies after short delay
+  setTimeout(()=> botReply(lastLetter), 700 + Math.random()*700);
+}
+
+/* Bot reply */
+function botReply(letter){
+  if(!gameActive) return;
+  const pool = (wordsByLetter[letter]||[]).filter(w=>!usedWords.has(w));
+  if(pool.length === 0){
+    // bot cannot reply -> player wins
+    addHistory('bot','(تخطى — لا كلمات)');
+    scorePlayer += 2;
+    updateScores();
+    // end game with player win
+    setTimeout(()=> endGame('player', 'الـBot لم يجد كلمة — أنت الفائز!'), 700);
+    return;
+  }
+  // choose a somewhat strong word
+  pool.sort((a,b)=> b.length - a.length);
+  const pick = pool[Math.floor(Math.random()*Math.min(14,pool.length))];
+  usedWords.add(pick);
+  addHistory('bot', pick);
+  scoreBot += Math.max(1, Math.floor(pick.length/2));
+  updateScores();
+  lastLetter = pick[pick.length-1];
+  requiredLetterEl.textContent = lastLetter.toUpperCase();
+  updateUsedList();
+  // small bot sound
+  beep(520,80,'triangle',0.06);
+  // reset timer (player's turn)
+  resetTimer();
+}
+
+/* end game overlay */
+function endGame(winner, message){
+  gameActive = false;
+  stopTimer();
+  resultTitle.textContent = (winner==='player') ? 'مبروك — فزت!' : 'انتهت اللعبة';
+  resultSub.textContent = message + ' — نتيجة النقاط: أنت ' + scorePlayer + ' — بوت ' + scoreBot;
+  overlay.classList.add('show');
+  overlay.setAttribute('aria-hidden','false');
+
+  // stars logic: 3 stars if player wins by points or bot couldn't reply; 1 star if surrender/time
+  let starCount = 0;
+  if(winner === 'player') {
+    starCount = 3;
+    multiBeepSequence();
+    launchConfetti();
+  } else {
+    starCount = 0;
+    loseSound();
+  }
+  // animate stars
+  for(let i=0;i<3;i++){
+    stars[i].classList.remove('on');
+    stars[i].style.color = (i<starCount) ? 'gold' : 'var(--muted)';
+  }
+  // stagger pop
+  setTimeout(()=> {
+    for(let i=0;i<starCount;i++){
+      setTimeout(()=> stars[i].classList.add('on'), i*200);
+    }
+  }, 200);
+}
+
+/* confetti generator */
+function launchConfetti(){
+  confettiContainer.innerHTML = '';
+  const colors = ['#ff3b3b','#ffb020','#10b981','#06b6d4','#7c3aed','#ffffff'];
+  const count = 24;
+  for(let i=0;i<count;i++){
+    const p = document.createElement('div');
+    p.className = 'piece';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.left = Math.random()*100 + '%';
+    const delay = Math.random()*200;
+    p.style.animationDelay = delay + 'ms';
+    p.style.transform = 'translateY(-40px) rotate(' + (Math.random()*360) + 'deg)';
+    p.style.opacity = 0.95;
+    p.style.width = (6 + Math.random()*10) + 'px';
+    p.style.height = (10 + Math.random()*16) + 'px';
+    confettiContainer.appendChild(p);
+  }
+  // remove after time
+  setTimeout(()=> confettiContainer.innerHTML = '', 2200);
+}
+
+/* UI events */
+sendBtn.addEventListener('click', ()=> { playerPlay(inputEl.value); });
+inputEl.addEventListener('keydown', (e)=> { if(e.key === 'Enter') playerPlay(inputEl.value); else { resetTimer(); }});
+passBtn.addEventListener('click', ()=>{
+  if(!gameActive) return;
+  addHistory('player','(تخطى)');
+  // no penalty but timer resets and bot replies
+  resetTimer();
+  setTimeout(()=> botReply(lastLetter), 500);
+});
+hintBtn.addEventListener('click', ()=>{
+  if(!gameActive) return;
+  const pool = (wordsByLetter[lastLetter] || []).filter(w=>!usedWords.has(w));
+  if(pool.length===0) alert('لا يوجد كلمات تبدأ بهذا الحرف في القاموس.');
+  else {
+    const suggestions = pool.slice(0,6).map((w,i)=> (i+1)+'. '+w).join('\n');
+    alert('اقتراحات:\n' + suggestions);
+  }
+});
+restartBtn.addEventListener('click', ()=> {
+  overlay.classList.remove('show'); overlay.setAttribute('aria-hidden','true');
+  startNewGame();
+});
+surrenderBtn.addEventListener('click', ()=>{
+  if(!gameActive) return;
+  endGame('bot', 'اللاعب استسلم');
+});
+playAgainBtn.addEventListener('click', ()=> { overlay.classList.remove('show'); overlay.setAttribute('aria-hidden','true'); startNewGame(); });
+closeOverlayBtn.addEventListener('click', ()=> { overlay.classList.remove('show'); overlay.setAttribute('aria-hidden','true'); });
+
+/* keyboard focus & mobile tweak */
+window.addEventListener('load', ()=> { inputEl.focus(); });
+document.addEventListener('visibilitychange', ()=> {
+  // if user switches tab, pause timer
+  if(document.hidden){ stopTimer(); } else if(gameActive) startTimer();
+});
+
+/* initialize */
+loadWordlist();
+
+</script>
+</body>
+</html>
